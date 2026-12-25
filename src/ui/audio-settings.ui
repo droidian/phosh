@@ -16,7 +16,7 @@
               </object>
             </child>
             <child>
-              <object class="GvcChannelBar" id="phone_vol_bar">
+              <object class="PhoshChannelBar" id="phone_vol_bar">
                 <property name="visible">False</property>
                 <property name="icon-name">call-start-symbolic</property>
               </object>
