@@ -175,6 +175,10 @@ mixer_control_phone_stream_removed_cb (GvcMixerControl    *mixer,
 
   gtk_widget_hide (GTK_WIDGET (self->phone_vol_bar));
 
+  /* Created during the call: never saw the stream being added */
+  if (!self->phone_stream)
+    return;
+
   g_signal_handlers_disconnect_by_data (self->phone_stream, self);
 
   g_clear_object (&self->phone_stream);
@@ -532,14 +536,16 @@ phosh_audio_settings_init (PhoshAudioSettings *self)
                     "value-changed",
                     G_CALLBACK (phone_vol_bar_value_changed_cb),
                     self);
-  g_signal_connect (mixer_control,
-                    "phone-stream-added",
-                    G_CALLBACK (mixer_control_phone_stream_added_cb),
-                    self);
-  g_signal_connect (mixer_control,
-                    "phone-stream-removed",
-                    G_CALLBACK (mixer_control_phone_stream_removed_cb),
-                    self);
+  g_signal_connect_object (mixer_control,
+                           "phone-stream-added",
+                           G_CALLBACK (mixer_control_phone_stream_added_cb),
+                           self,
+                           G_CONNECT_DEFAULT);
+  g_signal_connect_object (mixer_control,
+                           "phone-stream-removed",
+                           G_CALLBACK (mixer_control_phone_stream_removed_cb),
+                           self,
+                           G_CONNECT_DEFAULT);
   g_object_bind_property (self->phone_vol_bar, "visible",
                           self->output_vol_bar, "visible",
                           G_BINDING_INVERT_BOOLEAN);
